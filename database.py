@@ -46,5 +46,4 @@ def get_connection():
     return connection
 
 def is_mysql_connection(connection):
-    """Check if the connection is MySQL or SQLite"""
     return hasattr(connection, 'database') and MYSQL_AVAILABLE
