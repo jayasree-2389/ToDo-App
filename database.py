@@ -22,7 +22,6 @@ def get_connection():
             print(f"MySQL connection failed: {e}")
             print("Falling back to SQLite...")
   
-    # SQLite fallback
     db_path = os.path.join(os.path.dirname(__file__), 'todoapp.db')
     connection = sqlite3.connect(db_path)
     connection.row_factory = sqlite3.Row  

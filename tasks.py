@@ -1,6 +1,3 @@
-# model.py
-# Task Model
-
 class Task:
     def __init__(self, task_no, title, description, category, due_date, status="not-completed"):
         self.task_no = task_no

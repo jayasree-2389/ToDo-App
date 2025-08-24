@@ -1,6 +1,3 @@
-# dao.py
-# DAO with MySQL backend and fallback in-memory implementation
-
 from tasks import Task
 try:
     from database import get_connection
@@ -18,14 +15,9 @@ class TaskDAO:
     def _resequence_task_numbers(self):
         """Helper method to resequence task numbers in-memory after removal"""
         if hasattr(self, 'tasks'):
-            # Sort tasks by current task_no to maintain order
             self.tasks.sort(key=lambda x: x.task_no)
-            
-            # Reassign sequential task numbers starting from 1
             for i, task in enumerate(self.tasks, 1):
                 task.task_no = i
-            
-            # Update counter to next available number
             self.counter = len(self.tasks) + 1
     
     def add_task(self, title, description, category, due_date):
@@ -60,31 +52,23 @@ class TaskDAO:
             try:
                 conn, db_type = get_connection()
                 cursor = conn.cursor()
-                
-                # First check if the task exists
                 check_sql = "SELECT COUNT(*) FROM tasks WHERE task_no = ?" if db_type == "sqlite" else "SELECT COUNT(*) FROM tasks WHERE task_no = %s"
                 cursor.execute(check_sql, (task_no,))
                 if cursor.fetchone()[0] == 0:
                     cursor.close()
                     conn.close()
                     return False
-                
-                # Delete the task
                 delete_sql = "DELETE FROM tasks WHERE task_no = ?" if db_type == "sqlite" else "DELETE FROM tasks WHERE task_no = %s"
                 cursor.execute(delete_sql, (task_no,))
                 conn.commit()
-                
-                # Resequence task numbers for all tasks with task_no > deleted task_no
                 update_sql = "UPDATE tasks SET task_no = task_no - 1 WHERE task_no > ?" if db_type == "sqlite" else "UPDATE tasks SET task_no = task_no - 1 WHERE task_no > %s"
                 cursor.execute(update_sql, (task_no,))
                 conn.commit()
-                
                 cursor.close()
                 conn.close()
                 return True
             except Exception as e:
                 print(f"Database error: {e}. Falling back to in-memory storage.")
-                # Fallback to in-memory
                 if hasattr(self, 'tasks'):
                     removed_task = None
                     for task in self.tasks:
@@ -98,7 +82,6 @@ class TaskDAO:
                         return True
                 return False
         else:
-            # In-memory implementation
             removed_task = None
             for task in self.tasks:
                 if task.task_no == task_no:
@@ -125,7 +108,6 @@ class TaskDAO:
                 return updated > 0
             except Exception as e:
                 print(f"Database error: {e}. Falling back to in-memory storage.")
-                # Fallback to in-memory
                 if hasattr(self, 'tasks'):
                     for task in self.tasks:
                         if task.task_no == task_no:
@@ -149,15 +131,13 @@ class TaskDAO:
                 cursor.close()
                 conn.close()
                 
-                # Convert rows to Task objects
+                
                 tasks = []
                 for row in rows:
                     if db_type == "sqlite":
-                        # SQLite with row_factory returns Row objects
                         tasks.append(Task(row['task_no'], row['title'], row['description'], 
                                         row['category'], row['due_date'], row['status']))
                     else:
-                        # MySQL returns tuples
                         tasks.append(Task(row[0], row[1], row[2], row[3], row[4], row[5]))
                 return tasks
             except Exception as e:
@@ -176,8 +156,6 @@ class TaskDAO:
                 rows = cursor.fetchall()
                 cursor.close()
                 conn.close()
-                
-                # Convert rows to Task objects
                 tasks = []
                 for row in rows:
                     if db_type == "sqlite":
@@ -188,7 +166,6 @@ class TaskDAO:
                 return tasks
             except Exception as e:
                 print(f"Database error: {e}. Falling back to in-memory storage.")
-                # Fallback to in-memory
                 results = []
                 if hasattr(self, 'tasks'):
                     for task in self.tasks:
@@ -212,8 +189,6 @@ class TaskDAO:
                 rows = cursor.fetchall()
                 cursor.close()
                 conn.close()
-                
-                # Convert rows to Task objects
                 tasks = []
                 for row in rows:
                     if db_type == "sqlite":
