@@ -33,15 +33,14 @@ class Notifier:
                                 continue  
                         else:
                             task_datetime = task.due_date
+                            time_diff = (task_datetime - current).total_seconds()
+                            task_key = f"{task.task_no}_{task.title}"
                         
-                        time_diff = (task_datetime - current).total_seconds()
-                        task_key = f"{task.task_no}_{task.title}"
-                        
-                        if 0 <= time_diff <= 300: 
+                        if 0 <= time_diff <= 300:  
                             if task_key not in last_notified:
-                                print(f"\nREMINDER: '{task.title}' is due now!")
+                                print(f"\n REMINDER: '{task.title}' is due now!")
                                 last_notified.add(task_key)
-                        elif time_diff < 0:  
+                        elif time_diff < 0: 
                             if task_key not in last_notified:
                                 overdue_hours = abs(time_diff) / 3600
                                 if overdue_hours < 24:
@@ -49,7 +48,6 @@ class Notifier:
                                 else:
                                     print(f"\n OVERDUE: '{task.title}' was due {int(overdue_hours/24)} days ago!")
                                 last_notified.add(task_key)
-                
                 time.sleep(300)
                 
         except KeyboardInterrupt:

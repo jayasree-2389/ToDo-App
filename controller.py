@@ -8,7 +8,7 @@ class TaskController:
     def run(self):
         while True:
             menu.show_menu()
-            choice = menu.get_input("Enter choice (1-7): ")
+            choice = menu.get_input("Enter choice (1-6): ")
 
             if choice == "1":
                 title = menu.get_input("Enter title: ")

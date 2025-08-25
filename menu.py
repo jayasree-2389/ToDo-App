@@ -6,8 +6,9 @@ class menu:
         print("2. Remove Task")
         print("3. Update Task Status")
         print("4. Show All Tasks")
-        print("5.. Search for Task")
-        print("6. Exit")
+        print("5. Search for Task")
+        print("6. Exit ")
+        
     @staticmethod
     def display_task(task):
         if task:
